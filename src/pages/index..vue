@@ -77,7 +77,7 @@ const refreshWeather = async (): Promise<void> => {
         currentWeather.description = currentCondition.description
         currentWeather.weatherCode = data.current.weather_code
 
-        hourlyForecast.value = data.hourly.time.slice(0, 8).map((t: string, i: number) => {
+        hourlyForecast.value = data.hourly.time.slice(0, 24).map((t: string, i: number) => {
             const hourCondition = getWeatherCondition(data.hourly.weather_code[i], true)
             return {
                 time: new Date(t).getHours() + ':00',
