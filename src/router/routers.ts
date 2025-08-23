@@ -10,7 +10,7 @@ const routes = [
             {
                 path: "",
                 component: page,
-                meta: { title: "Search Github Profile - By Pius Restiantoro" },
+                meta: { title: "Simple Weather Dashboard - By Pius Restiantoro" },
             },
         ],
     },
@@ -22,7 +22,7 @@ const router = createRouter({
 });
 
 router.afterEach((to) => {
-    const defaultTitle = "Search Github Profile - By Pius Restiantoro";
+    const defaultTitle = "Simple Weather Dashboard - By Pius Restiantoro";
     document.title = (to.meta?.title as string) || defaultTitle;
 });
 
