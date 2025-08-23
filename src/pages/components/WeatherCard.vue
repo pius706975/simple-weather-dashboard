@@ -12,7 +12,6 @@ defineProps<{
         class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 sm:p-8 mb-8">
         <CardContent>
             <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <!-- Left: Main Info -->
                 <div class="flex items-center gap-4 sm:gap-6 justify-center md:justify-start">
                     <div class="text-5xl sm:text-6xl">{{ currentWeather.icon }}</div>
                     <div class="text-center md:text-left">
@@ -28,7 +27,6 @@ defineProps<{
                     </div>
                 </div>
 
-                <!-- Right: Extra Info -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-6 text-center md:text-right flex-1">
                     <div>
                         <div class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mb-1">

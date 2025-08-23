@@ -13,14 +13,20 @@ import WeatherCardSkeleton from '@/components/shared/skeletons/WeatherCardSkelet
 import HourlyForecastSkeleton from '@/components/shared/skeletons/HourlyForecastSkeleton.vue'
 import DailyForecastSkeleton from '@/components/shared/skeletons/DailyForecastSkeleton.vue'
 import AdditionalInfoSkeleton from '@/components/shared/skeletons/AdditionalInfoSkeleton.vue'
+import citiesData from "@/lib/countries.json"
 
 const isLoading = ref<boolean>(false)
-const cities = ref<City[]>([])
-const countries = ref<string[]>([])
 
-const selectedCountry = ref<string>("")
-const availableCities = ref<City[]>([])
-const selectedCity = ref<City | null>(null)
+const cities = citiesData as City[];
+
+cities.sort((a, b) => {
+    if (a.country === b.country) {
+        return a.city.localeCompare(b.city);
+    }
+    return a.country.localeCompare(b.country);
+});
+
+const countries = [...new Set((cities as any[]).map(c => c.country))];
 
 const currentWeather = reactive<CurrentWeather>({
     temperature: 0,
@@ -41,17 +47,22 @@ const sunMoon = reactive<SunMoon>({
     sunset: '',
 })
 
+
+
+const selectedCountry = ref(countries[0]);
+const availableCities = ref(cities.filter(c => c.country === selectedCountry.value));
+const selectedCity = ref(availableCities.value[0]);
+
 watch(selectedCountry, (newCountry) => {
-    availableCities.value = cities.value.filter(c => c.country === newCountry)
-    selectedCity.value = availableCities.value[0] || null
-})
+    availableCities.value = cities.filter(c => c.country === newCountry);
+    selectedCity.value = availableCities.value[0];
+});
 
 const refreshWeather = async (): Promise<void> => {
-    if (!selectedCity.value) return
     isLoading.value = true
     try {
-        const city = selectedCity.value
-        const data = await getWeather(city.lat, city.lng)
+        const city = selectedCity.value;
+        const data = await getWeather(city.lat, city.lng);
 
         const dayTime = isDayTime(data.daily.sunrise[0], data.daily.sunset[0])
         const currentCondition = getWeatherCondition(data.current.weather_code, dayTime)
@@ -66,7 +77,7 @@ const refreshWeather = async (): Promise<void> => {
         currentWeather.description = currentCondition.description
         currentWeather.weatherCode = data.current.weather_code
 
-        hourlyForecast.value = data.hourly.time.slice(0, 24).map((t: string, i: number) => {
+        hourlyForecast.value = data.hourly.time.slice(0, 8).map((t: string, i: number) => {
             const hourCondition = getWeatherCondition(data.hourly.weather_code[i], true)
             return {
                 time: new Date(t).getHours() + ':00',
@@ -107,31 +118,10 @@ const refreshWeather = async (): Promise<void> => {
     }
 }
 
-onMounted(async () => {
-    try {
-        const res = await fetch("/countries.json")
-        const data: City[] = await res.json()
-
-        data.sort((a, b) => {
-            if (a.country === b.country) {
-                return a.city.localeCompare(b.city)
-            }
-            return a.country.localeCompare(b.country)
-        })
-
-        cities.value = data
-        countries.value = [...new Set(data.map(c => c.country))]
-        selectedCountry.value = countries.value[0]
-        availableCities.value = data.filter(c => c.country === selectedCountry.value)
-        selectedCity.value = availableCities.value[0]
-
-        refreshWeather()
-    } catch (err) {
-        console.error("Failed to load countries.json:", err)
-    }
+onMounted(() => {
+    refreshWeather()
 })
 </script>
-
 
 <template>
     <div class="min-h-screen bg-gradient-to-br from-sky-50 to-emerald-50 dark:from-slate-900 dark:to-slate-800 p-4">
